@@ -1,0 +1,238 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vms.ai/schema/unified_cve_v2.schema.json",
+  "title": "Unified CVE Schema v2.0",
+  "description": "Normalized CVE object compatible with CVEProject schema, enriched with AI, exploit and source context.",
+  "type": "object",
+  "required": ["cve_id", "title", "description", "severity", "timestamps", "source"],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "2.0"
+    },
+    "compatible_with": {
+      "type": "array",
+      "items": { "type": "string" },
+      "default": ["CVEProject 5.x", "NVD 1.x"]
+    },
+
+    "cve_id": {
+      "type": "string",
+      "pattern": "^CVE-\\d{4}-\\d{4,}$",
+      "description": "Standard CVE identifier"
+    },
+    "state": {
+      "type": "string",
+      "enum": ["PUBLISHED", "REJECTED", "DRAFT"],
+      "default": "PUBLISHED"
+    },
+
+    "title": { "type": "string" },
+    "description": { "type": "string" },
+
+    "source": {
+      "type": "object",
+      "required": ["primary", "ingestion_date"],
+      "properties": {
+        "primary": { "type": "string" },
+        "derived_from": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "ingestion_date": { "type": "string", "format": "date-time" }
+      }
+    },
+
+    "timestamps": {
+      "type": "object",
+      "required": ["published"],
+      "properties": {
+        "published": { "type": "string", "format": "date-time" },
+        "last_modified": { "type": "string", "format": "date-time" },
+        "cisa_kev_published": { "type": "string", "format": "date-time" }
+      }
+    },
+
+    "severity": {
+      "type": "string",
+      "enum": ["LOW", "MEDIUM", "HIGH", "CRITICAL", "UNKNOWN"]
+    },
+
+    "metrics": {
+      "type": "object",
+      "properties": {
+        "cvss": {
+          "type": "object",
+          "properties": {
+            "v2": {
+              "type": "object",
+              "properties": {
+                "base_score": { "type": "number", "minimum": 0, "maximum": 10 },
+                "vector": { "type": "string" }
+              }
+            },
+            "v3": {
+              "type": "object",
+              "properties": {
+                "base_score": { "type": "number", "minimum": 0, "maximum": 10 },
+                "vector": { "type": "string" },
+                "version": { "type": "string", "enum": ["3.0", "3.1"] }
+              }
+            }
+          }
+        },
+        "epss": {
+          "type": "object",
+          "properties": {
+            "score": { "type": "number", "minimum": 0, "maximum": 1 },
+            "percentile": { "type": "number", "minimum": 0, "maximum": 1 }
+          }
+        },
+        "exploitability_index": { "type": "number" },
+        "impact_score": { "type": "number" }
+      }
+    },
+
+    "cwe": {
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "pattern": "^CWE-\\d+$" },
+        "name": { "type": "string" }
+      }
+    },
+
+    "affected": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["vendor", "product"],
+        "properties": {
+          "vendor": { "type": "string" },
+          "product": { "type": "string" },
+          "os_family": {
+            "type": "string",
+            "enum": ["Windows", "Linux", "macOS", "Android", "iOS", "Firmware", "Other"]
+          },
+          "versions": {
+            "type": "object",
+            "properties": {
+              "start_including": { "type": "string" },
+              "start_excluding": { "type": "string" },
+              "end_including": { "type": "string" },
+              "end_excluding": { "type": "string" },
+              "exact": { "type": "string" }
+            }
+          },
+          "package_name": { "type": "string" },
+          "distro": { "type": "string" },
+          "patch": {
+            "type": "object",
+            "properties": {
+              "kb_article": { "type": "string" },
+              "fixed_in": { "type": "string" },
+              "available": { "type": "boolean" }
+            }
+          }
+        }
+      }
+    },
+
+    "references": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": ["advisory", "patch", "exploit", "vendor", "third_party"]
+          },
+          "source": { "type": "string" },
+          "url": { "type": "string", "format": "uri" },
+          "tags": {
+            "type": "array",
+            "items": { "type": "string" }
+          }
+        },
+        "required": ["url"]
+      }
+    },
+
+    "exploit": {
+      "type": "object",
+      "properties": {
+        "exists": { "type": "boolean" },
+        "maturity": {
+          "type": "string",
+          "enum": ["unproven", "poc", "functional", "high"]
+        },
+        "verified": { "type": "boolean" },
+        "sources": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "name": { "type": "string" },
+              "url": { "type": "string", "format": "uri" },
+              "module": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+
+    "enrichment": {
+      "type": "object",
+      "properties": {
+        "tags": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "ai_analysis": {
+          "type": "object",
+          "properties": {
+            "predicted_priority": { "type": "number", "minimum": 0, "maximum": 1 },
+            "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+            "model_name": { "type": "string" },
+            "reasoning": { "type": "string" }
+          }
+        },
+        "similarity": {
+          "type": "object",
+          "properties": {
+            "related_cves": {
+              "type": "array",
+              "items": { "type": "string", "pattern": "^CVE-\\d{4}-\\d{4,}$" }
+            }
+          }
+        },
+        "cisa_kev": {
+          "type": "object",
+          "properties": {
+            "listed": { "type": "boolean" },
+            "published": { "type": "string", "format": "date-time" }
+          }
+        }
+      }
+    },
+
+    "data_source": {
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "type": {
+          "type": "string",
+          "enum": ["api", "rss", "crawler", "vendor_feed", "research"]
+        },
+        "reliability_score": { "type": "number", "minimum": 0, "maximum": 1 },
+        "parser_version": { "type": "string" },
+        "fetch_latency_sec": { "type": "number" }
+      }
+    },
+
+    "raw_data": {
+      "type": "object",
+      "description": "Original unprocessed payload from the data source"
+    }
+  },
+  "additionalProperties": false
+}
