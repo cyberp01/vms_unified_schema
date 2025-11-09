@@ -16,6 +16,7 @@ Stateless transformation pipeline:
 - Parsers feed Mappers
 - Mappers produce unified draft objects → Normalizer/Deduplicator refine
 - Validator checks final objects against unified schema
+ - Fetcher pulls CVE.org samples (AWG) → Originals saved → Mapped via mapper → Outputs saved for review
 
 ## Key Technical Decisions
 - Flatten CNA container to root; keep ADP as `additionalSources`
@@ -29,6 +30,8 @@ Stateless transformation pipeline:
  - Constrain `credits.type` to an enum aligned with CVE roles
  - Accept RFC4122-like UUIDs (not only v4)
  - Policy: `state=PUBLISHED` requires at least one reference
+ - Map CVE.org metrics with `source: cve.org` and `type: Primary`
+ - Persist fetched samples locally under docs/samples for deterministic reviews
 
 ## Data Flow
 `Source JSON` → `Source Mapper` → `Normalization/Deduplication` → `Unified JSON` → `Validation` → `Persist/Use`

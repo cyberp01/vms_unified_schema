@@ -28,8 +28,10 @@ Organizations consume CVE data from multiple sources (CVE.org, NVD) with differe
 ## User Workflows
 - Ingest CVE.org or NVD JSON → Apply mapping/normalization → Validate against unified schema → Store/serve unified records.
 
+## Review Workflow (Samples)
+- Fetch CVE.org samples via AWG → Save originals → Map using mapper tool → Save unified outputs → Human review and schema validation.
+
 ## Success Metrics
 - Coverage: % of upstream fields mappable into unified schema
 - Validation: % of sample records passing schema validation
 - Integration: Time-to-integrate reduced vs. direct dual-source handling
-

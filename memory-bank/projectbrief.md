@@ -21,6 +21,12 @@ Design a unified CVE schema that normalizes and merges data from CVE.org (record
 - Deterministic mapping results with documented deduplication behavior.
 - Clear documentation with runnable examples that demonstrate mapping outcomes.
 
+## Current Deliverables (to date)
+- Unified JSON Schema at `schemas/unified.schema.json` (record + API wrapper)
+- CVE.org → unified mapper CLI at `tools/cve_org_to_unified.py`
+- AWG fetch+map utility at `tools/fetch_and_map_cve_org.py`
+- Minimal and fetched samples under `docs/samples/`
+
 ## Constraints
 - Operate with local schema files (network restricted environment); source schemas available under `cve_org/` and `nvd/`.
 - Align to JSON Schema draft-07 (as per CVE.org schema).
