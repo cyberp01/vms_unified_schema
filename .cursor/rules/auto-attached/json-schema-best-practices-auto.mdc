@@ -1,0 +1,69 @@
+---
+description: 
+globs: **/*.json
+alwaysApply: false
+---
+
+# JSON Schema Best Practices
+
+## Context
+
+- Apply when creating or modifying JSON Schema files
+- Ensures consistent, maintainable, and reusable schema definitions
+- Promotes validation clarity and documentation quality
+
+## Critical Rules
+
+- Use `$ref` to reference shared definitions and avoid duplication
+- Implement schema versioning via `$schema` and version fields
+- Use `required` fields judiciously - only mark truly mandatory fields
+- Include `examples` in property definitions for clarity
+- Define clear, concise schemas with descriptive `title` and `description` fields
+- Prefer reusable components over inline definitions
+
+## Examples
+
+<example>
+  {
+    "$schema": "http://json-schema.org/draft-07/schema#",
+    "$id": "https://example.com/user.schema.json",
+    "title": "User",
+    "description": "User account information",
+    "type": "object",
+    "properties": {
+      "id": {
+        "type": "integer",
+        "description": "Unique user identifier",
+        "examples": [1, 42, 100]
+      },
+      "email": {
+        "type": "string",
+        "format": "email",
+        "description": "User email address",
+        "examples": ["user@example.com"]
+      },
+      "name": {
+        "$ref": "#/definitions/name"
+      }
+    },
+    "required": ["id", "email"]
+  }
+</example>
+
+<example type="invalid">
+  {
+    "type": "object",
+    "properties": {
+      "id": {"type": "integer"},
+      "email": {"type": "string"},
+      "name": {
+        "type": "object",
+        "properties": {
+          "first": {"type": "string"},
+          "last": {"type": "string"}
+        }
+      }
+    },
+    "required": ["id", "email", "name", "optionalField"]
+  }
+</example>
