@@ -1,0 +1,73 @@
+{
+  "id": "CVE-2024-0001",
+  "state": "PUBLISHED",
+  "schemaVersion": "1.0.0",
+  "dataVersion": "5.2.0",
+  "source": {
+    "identifier": "nvd@nist.gov"
+  },
+  "dates": {
+    "published": "2024-01-01T00:00:00Z"
+  },
+  "descriptions": [
+    { "lang": "en", "value": "Minimal unified record sample.", "supportingMedia": [] }
+  ],
+  "references": [
+    { "url": "https://example.com/advisory", "name": null, "tags": [], "source": "nvd" }
+  ],
+  "metrics": [
+    {
+      "version": "3.1",
+      "vectorString": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:H",
+      "source": "nvd@nist.gov",
+      "type": "Primary",
+      "scenarios": [
+        "default",
+        { "lang": "en", "value": "Base scenario" }
+      ]
+    }
+  ],
+  "weaknesses": [
+    { "cweId": "CWE-79", "descriptions": [ { "lang": "en", "value": "XSS" } ], "source": "nvd" }
+  ],
+  "affected": {
+    "products": [
+      {
+        "vendor": "Vendor",
+        "product": "Product",
+        "packageName": "pkg",
+        "collectionURL": "https://example.com/collection",
+        "cpes": ["cpe:2.3:a:vendor:product:*:*:*:*:*:*:*:*"],
+        "modules": ["core"],
+        "platforms": ["linux"],
+        "repo": "https://example.com/repo",
+        "packageURL": "pkg:maven/group/artifact@1.0.0",
+        "versions": [
+          { "version": "1.0.0", "status": "affected" }
+        ]
+      }
+    ],
+    "cpeApplicability": [
+      {
+        "nodes": [
+          {
+            "operator": "OR",
+            "negate": false,
+            "matches": [
+              {
+                "cpe23Uri": "cpe:2.3:a:vendor:product:*:*:*:*:*:*:*:*",
+                "vulnerable": true,
+                "versionStartIncluding": "1.0.0",
+                "versionEndExcluding": "2.0.0"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "credits": [
+    { "lang": "en", "value": "Alice", "type": "finder" }
+  ]
+}
+

@@ -1,24 +1,31 @@
 # Active Context
 
 ## Current Focus
-Align the Memory Bank with the unified CVE schema strategy and prepare for defining the unified JSON Schema and mapping utilities.
+Keep Memory Bank in sync with implemented unified JSON Schema and prepare mapping adapters and validation suite.
 
 ## Recent Changes
-- Authored schema analysis docs for CVE.org and NVD
-- Defined unified schema strategy with mapping/normalization/deduplication
-- Updating Memory Bank to reflect project direction and next steps
+- Implemented `schemas/unified.schema.json` supporting Record + API wrapper
+- Filled gaps per strategy: affected product fields, CPE applicability nodes/matches,
+  additionalSources.provider metadata, credits type enum, UUID pattern relaxed,
+  metrics.scenarios accepting strings or localized descriptions
+- Enforced policy: `state=PUBLISHED` requires at least one reference
+- Added minimal samples: `docs/samples/unified/record-min.json`, `docs/samples/unified/api-min.json`
+- Verified JSON well-formedness locally with `jq`
 
 ## Active Decisions
-- Select implementation language/tooling for mapping utilities and validation (TBD)
-- Confirm JSON Schema draft (targeting draft-07 for compatibility)
-- Define minimal sample dataset scope for validation
+- JSON Schema draft: draft-07 (confirmed)
+- Keep `weaknesses[].source` optional to accommodate CVE.org-only inputs
+- Credits `type` constrained to a fixed enum (finder, reporter, analyst, coordinator, remediation_developer, tool, sponsor, other)
+- CPE applicability represented as `nodes[]` with `operator`, `negate`, `matches[]`, and optional `children[]`
+- `additionalSources` gains optional `provider` (orgId, shortName, dateUpdated)
+- UUID accepts any RFC4122-like form (not restricted to v4)
 
 ## Next Steps
-- [ ] Draft unified JSON Schema skeleton (record + API wrapper)
-- [ ] Extract mapping tables from docs into actionable tasks/issues
-- [ ] Prepare representative sample CVE.org and NVD records locally
-- [ ] Outline repository structure for implementation (`src/`, `tests/`, `samples/`)
-- [ ] Choose JSON Schema validator and test approach
+- [ ] Implement mapping adapters (CVE.org → unified, NVD → unified)
+- [ ] Add KEV/vendor KB ingestion stubs mapping into `cisa`/`remediation`/`additionalSources`
+- [ ] Validate with a JSON Schema validator (e.g., ajv) in addition to `jq`
+- [ ] Expand curated samples and edge cases (CWE normalization, tags, versions)
+- [ ] Document reference policy and dedup strategies in README or docs/
 
 ## Blockers
 - Decision on implementation language and validation library
@@ -31,4 +38,3 @@ Align the Memory Bank with the unified CVE schema strategy and prepare for defin
 
 ## Notes
 - Reference: `docs/unified_schema_strategy.md` for detailed rules
-

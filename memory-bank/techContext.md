@@ -4,10 +4,12 @@
 - JSON Schema (draft-07): Unified schema definition and validation
 - Local upstream schemas: `cve_org/cve_schema.json`, `nvd/cvss-*.json`
 - Documentation: Markdown under `docs/`
+ - Samples: `docs/samples/unified/`
 
 ## Development Environment
 - No runtime required for documentation phase
 - Plan for schema validation tooling (TBD: language/tooling for mapping implementation)
+- Local validation with `jq` for JSON syntax checks
 
 ## Dependencies
 - Upstream schema references (local copies committed in repo)
@@ -20,6 +22,10 @@
 ## Testing Strategy
 - Validate curated sample records against unified schema
 - Unit tests for mapping rules once implementation begins
+ - Commands:
+   - `jq -e . schemas/unified.schema.json`
+   - `jq -e . docs/samples/unified/record-min.json`
+   - `jq -e . docs/samples/unified/api-min.json`
 
 ## Development Workflow
 - Standard Git workflow with PRs and reviews
@@ -38,4 +44,3 @@
 
 ## Notes
 - Implementation language for mapping utilities is open (TBD)
-

@@ -33,4 +33,4 @@ Design a unified CVE schema that normalizes and merges data from CVE.org (record
 
 ## Notes
 - Reference docs: `docs/cve_org_schema_analysis.md`, `docs/nvd_schema_analysis.md`, `docs/unified_schema_strategy.md`.
-
+- Unified schema path: `schemas/unified.schema.json`; minimal samples at `docs/samples/unified/`.

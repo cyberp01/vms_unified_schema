@@ -1,0 +1,552 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "unified.schema.json",
+  "title": "VMS Unified CVE Schema",
+  "description": "VMS (unified) vulnerability record schema harmonizing CVE.org, NVD and other sources (e.g., Vendor KB, CISA KEV). Supports core record and API response wrapper formats, normalization and deduplication.",
+  "type": "object",
+  "oneOf": [
+    { "$ref": "#/definitions/ApiResponse" },
+    { "$ref": "#/definitions/Record" }
+  ],
+  "definitions": {
+    "Record": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "schemaVersion": {
+          "type": "string",
+          "description": "Unified schema version (semantic version).",
+          "pattern": "^\\d+\\.\\d+\\.\\d+$",
+          "examples": ["1.0.0"]
+        },
+        "id": {
+          "type": "string",
+          "description": "CVE identifier",
+          "pattern": "^CVE-[0-9]{4}-[0-9]{4,19}$",
+          "examples": ["CVE-2024-0001"]
+        },
+        "state": {
+          "type": "string",
+          "description": "Record state (normalized).",
+          "enum": ["PUBLISHED", "REJECTED", "RESERVED", "DRAFT"]
+        },
+        "dataVersion": {
+          "type": "string",
+          "description": "Upstream record format version (e.g., CVE.org dataVersion).",
+          "examples": ["5.2.0", "2.2.3"]
+        },
+        "source": { "$ref": "#/definitions/Source" },
+        "dates": { "$ref": "#/definitions/Dates" },
+        "descriptions": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/definitions/LocalizedDescription" },
+          "contains": {
+            "type": "object",
+            "properties": { "lang": { "type": "string", "pattern": "^en($|-.*)" } },
+            "required": ["lang"]
+          }
+        },
+        "references": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/Reference" }
+        },
+        "metrics": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/CvssMetric" },
+          "uniqueItems": true
+        },
+        "weaknesses": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/Weakness" },
+          "uniqueItems": true
+        },
+        "affected": { "$ref": "#/definitions/Affected" },
+        "remediation": { "$ref": "#/definitions/Remediation" },
+        "tags": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/TagSet" },
+          "uniqueItems": true
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "impacts": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/Impact" }
+        },
+        "timeline": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/TimelineEvent" }
+        },
+        "credits": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/Credit" }
+        },
+        "taxonomyMappings": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/TaxonomyMapping" }
+        },
+        "evaluation": { "$ref": "#/definitions/Evaluation" },
+        "cisa": { "$ref": "#/definitions/Cisa" },
+        "vendorComments": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/VendorComment" }
+        },
+        "additionalSources": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/AdditionalSource" }
+        }
+      },
+      "required": ["id", "state", "descriptions", "source"],
+      "allOf": [
+        {
+          "if": { "properties": { "state": { "const": "PUBLISHED" } } },
+          "then": { "properties": { "references": { "minItems": 1 } } }
+        }
+      ]
+    },
+
+    "ApiResponse": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "api": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "resultsPerPage": { "type": "integer", "minimum": 0 },
+            "startIndex": { "type": "integer", "minimum": 0 },
+            "totalResults": { "type": "integer", "minimum": 0 },
+            "format": { "type": "string" },
+            "version": { "type": "string" },
+            "timestamp": { "type": "string", "format": "date-time" }
+          },
+          "required": ["resultsPerPage", "startIndex", "totalResults"]
+        },
+        "records": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/Record" }
+        }
+      },
+      "required": ["api", "records"]
+    },
+
+    "Source": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "assignerOrgId": { "$ref": "#/definitions/Uuid" },
+        "identifier": { "type": "string", "minLength": 1 },
+        "provider": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "orgId": { "$ref": "#/definitions/Uuid" },
+            "shortName": { "type": "string" },
+            "dateUpdated": { "type": "string", "format": "date-time" }
+          }
+        },
+        "discovery": { "type": "object", "description": "Source discovery details", "additionalProperties": true }
+      },
+      "required": [],
+      "anyOf": [
+        { "required": ["assignerOrgId"] },
+        { "required": ["identifier"] }
+      ]
+    },
+
+    "Dates": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "published": { "type": "string", "format": "date-time" },
+        "lastModified": { "type": "string", "format": "date-time" },
+        "reserved": { "type": "string", "format": "date-time" },
+        "assigned": { "type": "string", "format": "date-time" },
+        "public": { "type": "string", "format": "date-time" },
+        "rejected": { "type": "string", "format": "date-time" }
+      }
+    },
+
+    "LocalizedDescription": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "lang": { "$ref": "#/definitions/Bcp47" },
+        "value": { "type": "string", "minLength": 1, "maxLength": 4096 },
+        "supportingMedia": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "type": { "type": "string" },
+              "href": { "type": "string", "format": "uri" }
+            },
+            "required": ["href"]
+          }
+        }
+      },
+      "required": ["lang", "value"]
+    },
+
+    "Reference": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "url": { "type": "string", "format": "uri", "minLength": 1, "maxLength": 2048 },
+        "name": { "type": ["string", "null"], "maxLength": 512 },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "anyOf": [
+              { "enum": ["disputed", "unsupported-when-assigned", "product-edition-disputed"] },
+              { "pattern": "^x_.+" }
+            ]
+          },
+          "uniqueItems": true
+        },
+        "source": { "type": ["string", "null"] }
+      },
+      "required": ["url"]
+    },
+
+    "CvssMetric": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "version": { "type": "string", "enum": ["2.0", "3.0", "3.1", "4.0"] },
+        "vectorString": { "type": "string" },
+        "source": { "type": "string" },
+        "type": { "type": "string", "enum": ["Primary", "Secondary"] },
+        "baseScore": { "type": "number", "minimum": 0, "maximum": 10 },
+        "temporalScore": { "type": "number", "minimum": 0, "maximum": 10 },
+        "environmentalScore": { "type": "number", "minimum": 0, "maximum": 10 },
+        "scenarios": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              { "type": "string" },
+              { "$ref": "#/definitions/LocalizedDescription" }
+            ]
+          }
+        }
+      },
+      "required": ["version", "vectorString", "source", "type"]
+    },
+
+    "Weakness": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "cweId": { "type": "string", "pattern": "^CWE-[1-9][0-9]*$" },
+        "descriptions": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/LocalizedDescription" }
+        },
+        "source": { "type": "string" }
+      },
+      "required": ["cweId"]
+    },
+
+    "Affected": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "products": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/Product" },
+          "uniqueItems": true
+        },
+        "cpeApplicability": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/CpeApplicability" }
+        },
+        "configurations": {
+          "type": "array",
+          "description": "CPE-based configurations (from NVD).",
+          "items": { "$ref": "#/definitions/CpeConfiguration" }
+        }
+      }
+    },
+
+    "Product": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "vendor": { "type": "string", "maxLength": 512 },
+        "product": { "type": "string", "maxLength": 2048 },
+        "packageName": { "type": "string", "maxLength": 2048 },
+        "collectionURL": { "type": "string", "format": "uri" },
+        "cpes": { "type": "array", "items": { "$ref": "#/definitions/Cpe23" } },
+        "modules": { "type": "array", "items": { "type": "string" } },
+        "platforms": { "type": "array", "items": { "type": "string" } },
+        "repo": { "type": "string", "format": "uri" },
+        "packageURL": { "type": "string", "maxLength": 4096 },
+        "versions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "version": { "type": "string" },
+              "lessThan": { "type": "string" },
+              "lessThanOrEqual": { "type": "string" },
+              "greaterThan": { "type": "string" },
+              "greaterThanOrEqual": { "type": "string" },
+              "status": { "type": "string", "enum": ["affected", "unaffected", "unknown"] }
+            }
+          }
+        }
+      }
+    },
+
+    "CpeApplicability": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "nodes": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/ApplicabilityNode" }
+        }
+      }
+    },
+
+    "ApplicabilityNode": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "operator": { "type": "string", "enum": ["AND", "OR"] },
+        "negate": { "type": "boolean" },
+        "matches": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/CpeMatch" }
+        },
+        "children": {
+          "type": "array",
+          "items": { "$ref": "#/definitions/ApplicabilityNode" }
+        }
+      }
+    },
+
+    "CpeMatch": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "cpe23Uri": { "$ref": "#/definitions/Cpe23" },
+        "vulnerable": { "type": "boolean" },
+        "matchCriteriaId": { "type": "string" },
+        "versionStartIncluding": { "type": "string" },
+        "versionStartExcluding": { "type": "string" },
+        "versionEndIncluding": { "type": "string" },
+        "versionEndExcluding": { "type": "string" }
+      },
+      "required": ["cpe23Uri"]
+    },
+
+    "CpeConfiguration": {
+      "type": "object",
+      "additionalProperties": true,
+      "properties": {
+        "nodes": { "type": "array", "items": { "type": "object", "additionalProperties": true } }
+      }
+    },
+
+    "Remediation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "configurations": { "$ref": "#/definitions/DescArray" },
+        "workarounds": { "$ref": "#/definitions/DescArray" },
+        "solutions": { "$ref": "#/definitions/DescArray" },
+        "exploits": { "$ref": "#/definitions/DescArray" }
+      }
+    },
+
+    "DescArray": {
+      "type": "array",
+      "items": { "$ref": "#/definitions/LocalizedDescription" }
+    },
+
+    "TagSet": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "source": { "type": "string" },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "anyOf": [
+              { "enum": ["disputed", "unsupported-when-assigned", "product-edition-disputed"] },
+              { "pattern": "^x_.+" }
+            ]
+          },
+          "uniqueItems": true
+        }
+      },
+      "required": ["source", "tags"]
+    },
+
+    "Impact": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "capecId": { "type": "string", "pattern": "^CAPEC-[1-9][0-9]{0,4}$" },
+        "descriptions": { "$ref": "#/definitions/DescArray" }
+      }
+    },
+
+    "TimelineEvent": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "time": { "type": "string", "format": "date-time" },
+        "lang": { "$ref": "#/definitions/Bcp47" },
+        "value": { "type": "string", "minLength": 1, "maxLength": 4096 }
+      },
+      "required": ["time", "lang", "value"]
+    },
+
+    "Credit": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "lang": { "$ref": "#/definitions/Bcp47" },
+        "value": { "type": "string", "minLength": 1, "maxLength": 4096 },
+        "user": { "$ref": "#/definitions/Uuid" },
+        "type": {
+          "type": "string",
+          "enum": [
+            "finder",
+            "reporter",
+            "analyst",
+            "coordinator",
+            "remediation_developer",
+            "tool",
+            "sponsor",
+            "other"
+          ]
+        }
+      },
+      "required": ["lang", "value"]
+    },
+
+    "TaxonomyMapping": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "taxonomyName": { "type": "string" },
+        "taxonomyVersion": { "type": "string" },
+        "taxonomyRelations": { "type": "array", "items": { "type": "object", "additionalProperties": true } }
+      },
+      "required": ["taxonomyName", "taxonomyRelations"]
+    },
+
+    "Evaluation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "comment": { "type": "string" },
+        "solution": { "type": "string" },
+        "impact": { "type": "string" }
+      }
+    },
+
+    "Cisa": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "exploitAdd": { "type": "string", "format": "date" },
+        "actionDue": { "type": "string", "format": "date" },
+        "requiredAction": { "type": "string" },
+        "vulnerabilityName": { "type": "string" }
+      }
+    },
+
+    "VendorComment": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "organization": { "type": "string" },
+        "comment": { "type": "string" },
+        "lastModified": { "type": "string", "format": "date-time" }
+      },
+      "required": ["organization", "comment", "lastModified"]
+    },
+
+    "AdditionalSource": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "source": {
+          "type": "string",
+          "description": "Source identifier (e.g., adp, kev, vendor:Microsoft)"
+        },
+        "type": {
+          "type": "string",
+          "enum": ["ADP", "Vendor", "Other"],
+          "description": "Provenance category for the additional source"
+        },
+        "tags": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "anyOf": [
+              { "enum": ["disputed", "unsupported-when-assigned", "product-edition-disputed"] },
+              { "pattern": "^x_.+" }
+            ]
+          },
+          "uniqueItems": true
+        },
+        "provider": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "orgId": { "$ref": "#/definitions/Uuid" },
+            "shortName": { "type": "string" },
+            "dateUpdated": { "type": "string", "format": "date-time" }
+          }
+        },
+        "data": { "type": "object", "additionalProperties": true }
+      },
+      "required": ["source", "data"]
+    },
+
+    "Uuid": {
+      "type": "string",
+      "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+      "examples": ["123e4567-e89b-12d3-a456-426614174000"]
+    },
+
+    "Bcp47": {
+      "type": "string",
+      "description": "Language tag (BCP 47)",
+      "pattern": "^(?:(?:[A-Za-z]{2,3}(?:-[A-Za-z]{3}){0,3})|[A-Za-z]{4}|[A-Za-z]{5,8})(?:-[A-Za-z]{4})?(?:-(?:[A-Za-z]{2}|[0-9]{3}))?(?:-(?:[A-Za-z0-9]{5,8}|[0-9][A-Za-z0-9]{3}))*?(?:-(?:[A-WY-Za-wy-z][A-Za-z0-9]{1,7}|X-[A-Za-z0-9]{1,7}))?$",
+      "examples": ["en", "en-US"]
+    },
+
+    "Cpe23": {
+      "type": "string",
+      "description": "CPE 2.3 URI",
+      "pattern": "^cpe:2\\.3:[aho]:[^:]*(:[^:]*){9}$",
+      "examples": ["cpe:2.3:a:vendor:product:1.0:*:*:*:*:*:*:*"]
+    }
+  },
+  "examples": [
+    {
+      "id": "CVE-2024-0001",
+      "state": "PUBLISHED",
+      "schemaVersion": "1.0.0",
+      "descriptions": [
+        { "lang": "en", "value": "Short description.", "supportingMedia": [] }
+      ],
+      "source": { "identifier": "nvd@nist.gov" },
+      "dates": { "published": "2024-01-01T00:00:00Z" }
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "api": {
+    "resultsPerPage": 1,
+    "startIndex": 0,
+    "totalResults": 1,
+    "format": "JSON",
+    "version": "2.2.3",
+    "timestamp": "2024-01-01T00:00:00Z"
+  },
+  "records": [
+    {
+      "id": "CVE-2024-0002",
+      "state": "PUBLISHED",
+      "schemaVersion": "1.0.0",
+      "descriptions": [ { "lang": "en", "value": "Wrapped record." } ],
+      "source": { "identifier": "cve@mitre.org" },
+      "references": [ { "url": "https://example.com", "tags": [] } ]
+    }
+  ]
+}
+

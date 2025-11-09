@@ -23,6 +23,12 @@ Stateless transformation pipeline:
 - Unify CVSS metrics into a single array with `version`, `source`, `type`
 - Track tags with explicit `source`
 - Preserve NVD- and CVE-specific fields in grouped objects (`evaluation`, `cisa`, `remediation`)
+ - Represent CPE applicability as a node/match graph with `operator`, `negate`, `matches[]`, `children[]`
+ - Extend affected products with optional fields: `collectionURL`, `cpes`, `modules`, `platforms`, `repo`, `packageURL`
+ - Add `additionalSources.provider` metadata (orgId, shortName, dateUpdated)
+ - Constrain `credits.type` to an enum aligned with CVE roles
+ - Accept RFC4122-like UUIDs (not only v4)
+ - Policy: `state=PUBLISHED` requires at least one reference
 
 ## Data Flow
 `Source JSON` → `Source Mapper` → `Normalization/Deduplication` → `Unified JSON` → `Validation` → `Persist/Use`
@@ -42,4 +48,3 @@ Stateless transformation pipeline:
 
 ## Notes
 - Detailed mapping and normalization rules: `docs/unified_schema_strategy.md`
-

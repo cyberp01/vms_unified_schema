@@ -1,20 +1,74 @@
-# Unified CVE Schema Strategy
+# VMS Unified CVE Schema Strategy
 
 ## Tổng quan
 
-Tài liệu này mô tả chiến lược để tạo ra một schema thống nhất từ hai schema hiện có:
-- **CVE.org Schema**: CVE Record Format (v5.2.0) - Record submission format
-- **NVD Schema**: NVD Vulnerability Data API (v2.2.3) - API response format
+Tài liệu này mô tả chiến lược tạo và vận hành một schema thống nhất (gọi là
+"VMS Schema") để lưu trữ CVE được tổng hợp từ nhiều nguồn khác nhau. VMS Schema
+chuẩn hóa (normalize) và loại bỏ trùng lặp (deduplicate), giữ lại đầy đủ ngữ
+cảnh và nguồn gốc dữ liệu (provenance) nhằm phục vụ tra cứu và phân tích.
+
+- Nguồn đầu vào có thể bao gồm: CVE.org, NVD, Vendor Knowledge Base (advisories,
+  bulletins), CISA (KEV), và các danh mục/nguồn khác.
+- Hiện tại, giai đoạn thử nghiệm tập trung vào 2 nguồn: CVE.org và NVD, đảm bảo
+  tương thích tròn vẹn trước khi mở rộng.
+
+Đối chiếu trực tiếp trong tài liệu này sử dụng:
+- **CVE.org Schema**: CVE Record Format (v5.2.0) – record submission format
+- **NVD Schema**: NVD Vulnerability Data API (v2.2.3) – API response format
+
+Schema JSON tham chiếu: `schemas/unified.schema.json`.
+
+## Phạm vi & Nguồn
+
+- CVE.org: nhận diện CVE, trạng thái, mô tả đa ngôn ngữ, affected, remediation,
+  timeline, credits, taxonomy,…
+- NVD: CVSS, CPE/configurations, vendorComments, đánh giá/evaluator, cisa-*
+  mở rộng.
+- CISA KEV: thông tin “Known Exploited”, ngày thêm KEV, hạn hành động, hành
+  động yêu cầu, tên lỗ hổng (mapping vào khối `cisa.*`).
+- Vendor Knowledge Base: advisories, workarounds, solutions, references, tags,
+  có thể bổ sung vào `remediation.*`, `references`, `vendorComments` hoặc
+  `additionalSources` (khi chưa có field chuẩn hóa).
+
+Giai đoạn hiện tại: triển khai đầy đủ CVE.org + NVD; chuẩn bị sẵn các trường
+`cisa.*`, `vendorComments`, `additionalSources` cho việc mở rộng.
 
 ## Mục tiêu
 
-1. **Bao hàm đầy đủ**: Schema thống nhất phải bao gồm tất cả fields từ cả hai schema
-2. **Tương thích ngược**: Có thể map từ cả hai schema về schema thống nhất
-3. **Deduplication**: Loại bỏ các fields trùng lặp và normalize chúng
-4. **Normalization**: Chuẩn hóa cấu trúc và naming conventions
-5. **Extensibility**: Hỗ trợ mở rộng cho tương lai
+1. **Bao hàm đa nguồn**: Bao phủ thông tin chính từ CVE.org, NVD, Vendor KB,
+   CISA KEV,… với khả năng mở rộng.
+2. **Tương thích ngược**: Map được từ từng nguồn về VMS Schema mà không mất dữ
+   liệu quan trọng.
+3. **Deduplication**: Loại bỏ trùng lặp ở cấp field/entry, hợp nhất thông tin có
+   xung đột theo chính sách rõ ràng.
+4. **Normalization**: Chuẩn hóa cấu trúc, đặt tên, kiểu dữ liệu, pattern.
+5. **Provenance**: Lưu vết nguồn gốc/độ tin cậy ở cấp record/field để truy xuất
+   nguồn và audit.
+6. **Extensibility**: Thiết kế mở để cắm thêm adapter nguồn mới mà không phá vỡ
+   tương thích.
 
-## Phân tích so sánh chi tiết
+## Provenance & Chính sách hợp nhất
+
+- Cấp record: lưu `source.identifier`, `source.assignerOrgId`, `source.provider`
+  (CVE.org/NVD) và `dates.*` như trong `schemas/unified.schema.json`.
+- Cấp field: khi nhiều nguồn cùng cung cấp giá trị, áp dụng “ownership matrix”
+  và ưu tiên theo ngữ nghĩa:
+  - `id/state/dates`: ưu tiên CVE.org (nguồn gốc CVE), fallback NVD.
+  - `metrics (CVSS)`: ưu tiên NVD làm “Primary”, giữ metric từ nguồn khác là
+    “Secondary” (hợp nhất theo `version + vectorString`).
+  - `affected/cpe`: hợp nhất cấu trúc CPE NVD với thông tin sản phẩm từ CVE.org;
+    chuẩn hóa CPE 2.3; gộp ranges.
+  - `remediation` (solutions/workarounds): Vendor KB (nếu có) được ưu tiên cho
+    tính cập nhật; CVE.org bổ sung.
+  - `known-exploited`: CISA KEV là nguồn authority (map vào `cisa.*`).
+- Bảo toàn dữ liệu gốc chưa map tốt bằng `additionalSources[]` để không mất dữ
+  liệu trong các giai đoạn đầu tích hợp.
+
+Ghi chú: Hiện VMS Schema chưa đưa “provenance theo field” thành cấu trúc bắt
+buộc trong JSON Schema, nhưng có thể thêm nhẹ dưới dạng mở rộng trong
+`additionalSources` hoặc `tags` theo nhu cầu vận hành.
+
+## Phân tích so sánh chi tiết (Pilot: CVE.org + NVD)
 
 ### 1. Cấu trúc Root Level
 
@@ -29,9 +83,9 @@ Tài liệu này mô tả chiến lược để tạo ra một schema thống nh
 - Flat structure
 
 #### Strategy
-- **Unified Schema**: Hỗ trợ cả record format và API response format
-- Sử dụng `oneOf` để hỗ trợ cả hai use cases
-- Tách biệt API wrapper và core CVE record
+- **VMS Schema**: Hỗ trợ cả record format và API response format.
+- Sử dụng `oneOf` để hỗ trợ cả hai use cases; tách biệt API wrapper và core CVE
+  record; giữ tương thích với `schemas/unified.schema.json`.
 
 ### 2. CVE Identification
 
@@ -398,7 +452,7 @@ Tài liệu này mô tả chiến lược để tạo ra một schema thống nh
 
 ### Root Level Structure
 
-Unified schema hỗ trợ hai format:
+VMS Schema hỗ trợ hai format:
 
 #### 1. Record Format (Core CVE Record)
 ```json
@@ -456,7 +510,7 @@ Unified schema hỗ trợ hai format:
     "vulnerabilityName": "string"
   },
   "vendorComments": [ /* array of vendor comments */ ],
-  "additionalSources": [ /* array of ADP sources */ ]
+  "additionalSources": [ /* array of ADP/vendor sources, giữ dữ liệu gốc khi chưa map */ ]
 }
 ```
 
@@ -496,11 +550,12 @@ Unified schema hỗ trợ hai format:
 3. Include validation rules từ cả hai schemas
 4. Resolve external CVSS schema references to inline definitions
 
-### Phase 2: Mapping Implementation
-1. Implement mapping functions từ cve.org → unified
-2. Implement mapping functions từ NVD → unified
-3. Handle field transformations và normalizations
-4. Implement deduplication logic
+### Phase 2: Mapping Implementation (Adapters)
+- Thiết kế adapter theo giao diện chung: `parse → map → normalize → score`
+- Adapter hiện có: CVE.org, NVD
+- Adapter kế tiếp: CISA KEV, Vendor KB (từng nhà cung cấp)
+- Handle field transformations/normalizations, sinh `tags` theo nguồn
+- Implement deduplication logic theo ownership matrix
 
 ### Phase 3: Validation
 1. Validate unified schema với JSON Schema validator
@@ -513,6 +568,21 @@ Unified schema hỗ trợ hai format:
 2. Provide examples cho mỗi mapping scenario
 3. Document validation rules
 4. Create migration guides
+
+## Kế hoạch mở rộng nguồn
+
+### CISA KEV → VMS
+- `knownExploited`: suy ra `true` nếu có `cisa.exploitAdd`
+- `dateAdded` → `cisa.exploitAdd`
+- `dueDate`/`actionDue` → `cisa.actionDue`
+- `requiredAction` → `cisa.requiredAction`
+- `vulnerabilityName` → `cisa.vulnerabilityName`
+
+### Vendor Knowledge Base → VMS
+- Advisory URLs → `references[]` (source: vendor)
+- Workarounds/Solutions → `remediation.workarounds/solutions`
+- Vendor statements/notes → `vendorComments[]`
+- Phần dữ liệu đặc thù → `additionalSources[]` (tạm thời, trước khi chuẩn hóa)
 
 ## Validation Rules
 
@@ -585,6 +655,14 @@ Unified schema hỗ trợ hai format:
 - Group by source
 - Merge tags from same source
 - Keep unique tags per source
+
+## Pilot Scope (CVE.org + NVD)
+
+- Triển khai đủ mapping, normalization, dedup cho 2 nguồn.
+- Đảm bảo các trường `cisa.*`, `vendorComments`, `additionalSources` hoạt động như
+  "điểm neo" cho mở rộng nguồn (không bắt buộc trong pilot).
+- Chỉ số chất lượng: tỉ lệ parse thành công, số field hợp nhất theo kỳ vọng, số
+  xung đột còn lại cần chính sách bổ sung.
 
 ## Migration Examples
 
@@ -702,20 +780,21 @@ Unified schema hỗ trợ hai format:
 
 ## Conclusion
 
-Unified schema strategy cung cấp một cách tiếp cận toàn diện để hợp nhất hai schema CVE quan trọng:
+VMS unified schema strategy cung cấp một cách tiếp cận toàn diện để hợp nhất dữ
+liệu CVE từ nhiều nguồn và hiện đang ưu tiên 2 nguồn nòng cốt:
 - **CVE.org Schema**: Record submission format với rich metadata
 - **NVD Schema**: API response format với NVD-specific evaluations
 
 ### Key Achievements
-1. **Comprehensive Coverage**: Bao gồm tất cả fields từ cả hai schemas
-2. **Backward Compatibility**: Có thể map từ cả hai sources
-3. **Normalization**: Chuẩn hóa structures và naming conventions
-4. **Deduplication**: Loại bỏ duplicates và merge information
-5. **Extensibility**: Hỗ trợ cả record format và API response format
+1. **Comprehensive Coverage**: Bao gồm các field cốt lõi từ nhiều nguồn
+2. **Backward Compatibility**: Map trọn vẹn từ nguồn về VMS Schema
+3. **Normalization**: Chuẩn hóa cấu trúc và naming
+4. **Deduplication**: Loại bỏ duplicates và hợp nhất thông tin
+5. **Extensibility**: Hỗ trợ record format, API wrapper và mở rộng nguồn
 
 ### Next Steps
-1. Implement unified schema definition (JSON Schema)
-2. Implement mapping functions
-3. Create validation suite
-4. Document API và usage examples
-5. Create migration tools và utilities
+1. Hoàn thiện/đồng bộ `schemas/unified.schema.json` theo chiến lược trên (nếu cần)
+2. Hoàn thiện adapters CVE.org, NVD; bổ sung KEV, Vendor KB
+3. Thiết lập validation suite với samples đa nguồn (`docs/samples/...`)
+4. Bổ sung usage examples/API, và chính sách merge mặc định theo môi trường
+5. Xây dựng tiện ích migration/transform để tái lập dữ liệu khi thay đổi schema
