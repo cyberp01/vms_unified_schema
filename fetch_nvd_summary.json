@@ -1,0 +1,55 @@
+{
+  "requested": 10,
+  "fetched": [
+    {
+      "id": "CVE-2017-0144",
+      "original": "docs/samples/nvd/api/CVE-2017-0144.json",
+      "unified": "docs/samples/unified/nvd/CVE-2017-0144.unified.json"
+    },
+    {
+      "id": "CVE-2017-5638",
+      "original": "docs/samples/nvd/api/CVE-2017-5638.json",
+      "unified": "docs/samples/unified/nvd/CVE-2017-5638.unified.json"
+    },
+    {
+      "id": "CVE-2018-8174",
+      "original": "docs/samples/nvd/api/CVE-2018-8174.json",
+      "unified": "docs/samples/unified/nvd/CVE-2018-8174.unified.json"
+    },
+    {
+      "id": "CVE-2021-44228",
+      "original": "docs/samples/nvd/api/CVE-2021-44228.json",
+      "unified": "docs/samples/unified/nvd/CVE-2021-44228.unified.json"
+    },
+    {
+      "id": "CVE-2023-1632",
+      "original": "docs/samples/nvd/api/CVE-2023-1632.json",
+      "unified": "docs/samples/unified/nvd/CVE-2023-1632.unified.json"
+    },
+    {
+      "id": "CVE-2023-34541",
+      "original": "docs/samples/nvd/api/CVE-2023-34541.json",
+      "unified": "docs/samples/unified/nvd/CVE-2023-34541.unified.json"
+    },
+    {
+      "id": "CVE-2023-5349",
+      "original": "docs/samples/nvd/api/CVE-2023-5349.json",
+      "unified": "docs/samples/unified/nvd/CVE-2023-5349.unified.json"
+    },
+    {
+      "id": "CVE-2023-5831",
+      "original": "docs/samples/nvd/api/CVE-2023-5831.json",
+      "unified": "docs/samples/unified/nvd/CVE-2023-5831.unified.json"
+    },
+    {
+      "id": "CVE-2024-3146",
+      "original": "docs/samples/nvd/api/CVE-2024-3146.json",
+      "unified": "docs/samples/unified/nvd/CVE-2024-3146.unified.json"
+    },
+    {
+      "id": "CVE-2024-50584",
+      "original": "docs/samples/nvd/api/CVE-2024-50584.json",
+      "unified": "docs/samples/unified/nvd/CVE-2024-50584.unified.json"
+    }
+  ]
+}

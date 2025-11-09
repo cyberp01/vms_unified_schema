@@ -16,7 +16,7 @@ Stateless transformation pipeline:
 - Parsers feed Mappers
 - Mappers produce unified draft objects → Normalizer/Deduplicator refine
 - Validator checks final objects against unified schema
- - Fetcher pulls CVE.org samples (AWG) → Originals saved → Mapped via mapper → Outputs saved for review
+ - Fetchers pull source samples (AWG/NVD) → Originals saved → Mapped via mapper → Outputs saved for review
 
 ## Key Technical Decisions
 - Flatten CNA container to root; keep ADP as `additionalSources`

@@ -1,7 +1,7 @@
 # Active Context
 
 ## Current Focus
-Keep Memory Bank in sync with unified schema; implement and validate source mappers. CVE.org mapper is done; next focus is NVD mapper and validator integration.
+Keep Memory Bank in sync with unified schema; implement and validate source mappers. CVE.org mapper is done; NVD mapper and fetcher are implemented; next focus is validator integration and sample validation.
 
 ## Recent Changes
 - Implemented `schemas/unified.schema.json` (Record + API wrapper)
@@ -12,6 +12,9 @@ Keep Memory Bank in sync with unified schema; implement and validate source mapp
 - Added AWG fetch+map utility: `tools/fetch_and_map_cve_org.py`
 - Fetched and mapped 10 CVE.org records (random years 2022–2025) → saved originals under `docs/samples/cve_org/awg/` and unified outputs under `docs/samples/unified/awg/`
 - Basic JSON checks performed with `jq`; summary printed to `fetch_summary.json` when running with `tee`
+ - Implemented NVD → unified mapper: `tools/nvd_to_unified.py`
+ - Added NVD fetch+map utility: `tools/fetch_and_map_nvd.py`
+ - Fetched and mapped ≥10 NVD records (mix of recent and historical) → originals under `docs/samples/nvd/api/` and unified outputs under `docs/samples/unified/nvd/`; summary at `fetch_nvd_summary.json`
 
 ## Active Decisions
 - JSON Schema draft: draft-07 (confirmed)
@@ -24,17 +27,16 @@ Keep Memory Bank in sync with unified schema; implement and validate source mapp
 - ADP containers mapped into `additionalSources[]` with `type: "ADP"` and preserved data
 
 ## Next Steps
-- [ ] Implement NVD → unified mapper
-- [ ] Validate outputs with a JSON Schema validator (e.g., ajv) across all samples
+- [ ] Validate outputs with a JSON Schema validator (e.g., `ajv`) across all samples
 - [ ] Expand samples and edge cases (missing English description, tags merging, version ranges)
 - [ ] Add KEV/vendor KB ingestion stubs (map to `cisa`/`remediation`/`additionalSources`)
 - [ ] Document reference policy and dedup strategies in `docs/`
 - [ ] Add simple CI task for JSON syntax + schema validation
 
 ## Blockers
-- Decision on implementation language and validation library
+- Selection/availability of JSON Schema validator (local `ajv` or equivalent)
 - Availability/curation of representative sample datasets
-- Network access/approval needed for AWG fetches; rate limiting/timeouts possible
+- Network access/approval needed for API fetches; rate limiting/timeouts possible
 
 ## Questions
 - Primary implementation language preference (Python/TypeScript/other)?

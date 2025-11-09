@@ -8,23 +8,24 @@
 - Local copies of upstream schemas present under `cve_org/` and `nvd/`
 - CVE.org → unified mapper implemented (`tools/cve_org_to_unified.py`) and exercised
 - Random 10 CVE.org records fetched via AWG and mapped: originals at `docs/samples/cve_org/awg/`, unified at `docs/samples/unified/awg/`
+- NVD → unified mapper implemented (`tools/nvd_to_unified.py`) and exercised
+- 10+ NVD records fetched and mapped: originals at `docs/samples/nvd/api/`, unified at `docs/samples/unified/nvd/`; summary at `fetch_nvd_summary.json`
 
 ## In Progress
 - Updating Memory Bank to guide implementation
-- Planning/setting up NVD mapper and schema validation tooling
+- Planning/setting up schema validation tooling
 
 ## Planned
-- Implement NVD → unified mapper
-- Build validation suite with curated sample records (ajv/other validator)
+- Build validation suite with curated sample records (`ajv`/other validator)
 - Provide examples and migration utilities
 - Add KEV/vendor KB support and dedup policies validation
 
 ## Known Issues
-- None identified yet; pending real data testing
-- Need explicit mapping for `vulnStatus` → unified `state` values
 - No automated JSON Schema validation wired yet (only `jq` syntax checks)
-- AWG fetch can time out; script includes max attempts and small delays
+- Upstream API fetches can time out; small delays included, may need retries
 - Some CVE.org records may lack English descriptions or references; unified schema requires English description and PUBLISHED → ≥1 reference
+- NVD `weaknesses` sometimes encode CWE only in descriptions; mapper extracts `CWE-*` from `description[].value` heuristically
+- NVD configurations children are shallow-mapped for now; consider deeper recursion if needed
 
 ## Completed Features
 - Documentation: `docs/cve_org_schema_analysis.md`, `docs/nvd_schema_analysis.md`, `docs/unified_schema_strategy.md`
@@ -33,8 +34,7 @@
 - Tools: `tools/cve_org_to_unified.py`, `tools/fetch_and_map_cve_org.py`
 
 ## Next Milestones
-- MVP mappers (CVE.org/NVD → unified): TBD
-- Validator integration (ajv/alternative) with CI-ready commands: TBD
+- Validator integration (`ajv`/alternative) with CI-ready commands: TBD
 - Automated validation of all samples (syntax + schema + key presence): TBD
 
 ## Current Status

@@ -26,6 +26,9 @@ Design a unified CVE schema that normalizes and merges data from CVE.org (record
 - CVE.org → unified mapper CLI at `tools/cve_org_to_unified.py`
 - AWG fetch+map utility at `tools/fetch_and_map_cve_org.py`
 - Minimal and fetched samples under `docs/samples/`
+ - NVD → unified mapper CLI at `tools/nvd_to_unified.py`
+ - NVD fetch+map utility at `tools/fetch_and_map_nvd.py`
+ - NVD samples under `docs/samples/nvd/api/` (originals) and `docs/samples/unified/nvd/` (mapped)
 
 ## Constraints
 - Operate with local schema files (network restricted environment); source schemas available under `cve_org/` and `nvd/`.

@@ -1,0 +1,26 @@
+{
+  "resultsPerPage": 1,
+  "startIndex": 0,
+  "totalResults": 1,
+  "format": "NVD_CVE",
+  "version": "2.0",
+  "timestamp": "2024-01-01T00:00:00.000Z",
+  "vulnerabilities": [
+    {
+      "cve": {
+        "id": "CVE-2024-0000",
+        "sourceIdentifier": "nvd@example.org",
+        "vulnStatus": "Analyzed",
+        "published": "2024-01-01T00:00:00.000Z",
+        "lastModified": "2024-01-01T00:00:00.000Z",
+        "descriptions": [
+          { "lang": "en", "value": "Minimal example vulnerability for testing." }
+        ],
+        "references": [
+          { "url": "https://example.com/advisory" }
+        ]
+      }
+    }
+  ]
+}
+
